@@ -40,7 +40,8 @@ function mount(){
  const emailLabel=node('label',{},'E-mail');
  const email=node('input',{id:'cloudEmail',type:'email',autocomplete:'email',style:'display:block;margin:6px 0 12px;width:100%'});
  const passLabel=node('label',{},'Senha');
- const password=node('input',{id:'cloudPassword',type:'password',autocomplete:'current-password',style:'display:block;margin:6px 0 14px;width:100%'});
+ const password=node('input',{id:'cloudPassword',name:'cloud-login-secret-field',type:'password',autocomplete:'new-password',autocapitalize:'off',spellcheck:'false',readonly:'readonly',style:'display:block;margin:6px 0 14px;width:100%'});
+  password.addEventListener('focus',()=>password.removeAttribute('readonly'));
  emailLabel.appendChild(email);passLabel.appendChild(password);
  const actions=node('div',{style:'display:flex;gap:8px;flex-wrap:wrap'});
  const login=node('button',{id:'cloudLogin',type:'button'},'Entrar');
@@ -57,8 +58,8 @@ function mount(){
  resetAdmin.onclick=resetAdminMutationPassword;
  const admin=node('div',{id:'cloudAdmin',style:'margin-top:14px'});
  panel.append(heading,msg,emailLabel,passLabel,actions,tools,admin);modal.appendChild(panel);document.body.appendChild(modal);
- open.onclick=()=>{byId('cloudSync').disabled=false;paintSyncButton(false);modal.style.display='flex';refresh();};
- close.onclick=()=>{byId('cloudSync').disabled=true;paintSyncButton(false);modal.style.display='none';};
+ open.onclick=()=>{byId('cloudPassword').value='';byId('cloudSync').disabled=false;paintSyncButton(false);modal.style.display='flex';refresh();};
+ close.onclick=()=>{byId('cloudPassword').value='';byId('cloudSync').disabled=true;paintSyncButton(false);modal.style.display='none';};
  login.onclick=doLogin;signup.onclick=doSignup;logout.onclick=doLogout;sync.onclick=syncAll;byId('cloudSetOrder').onclick=setCanonicalOrder;
 }
 async function refresh(){
@@ -89,7 +90,7 @@ async function doLogin(){
  const email=byId('cloudEmail').value.trim(),password=byId('cloudPassword').value;
  const {data,error}=await client.auth.signInWithPassword({email,password});
  if(error){status('Não foi possível entrar: '+error.message,true);return;}
- user=data.user;await refresh();
+ user=data.user;byId('cloudPassword').value='';await refresh();
 }
 async function doSignup(){
  const email=byId('cloudEmail').value.trim(),password=byId('cloudPassword').value;
